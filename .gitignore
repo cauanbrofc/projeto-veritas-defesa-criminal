@@ -32,3 +32,12 @@ uploads/*
 # Dumps locais do banco de dados
 *.sql.bak
 backup_*.sql
+
+# Configuração local do armazenamento (não publicar)
+/config/configuracoes_locais.php
+!/config/configuracoes_locais.example.php
+
+# Backups e anexos locais
+*.sql
+*.zip
+/veritas_storage/

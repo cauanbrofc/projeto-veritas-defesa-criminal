@@ -31,7 +31,9 @@ $paginasPermitidas = [
     'pessoas',
     'locais',
     'acontecimentos',
-    'evidencias'
+    'evidencias',
+    'linha_tempo',
+    'baixar_arquivo'
 ];
 
 
@@ -49,8 +51,9 @@ $paginasProtegidas = [
     'pessoas',
     'locais',
     'acontecimentos',
-    'evidencias'
-
+    'evidencias',
+    'linha_tempo',
+    'baixar_arquivo'
 ];
 
 if (
@@ -61,8 +64,12 @@ if (
     exit;
 }
 
+// Processa a solicitação de abertura do arquivo.
+if ($pagina === 'baixar_arquivo') {
+    require __DIR__ . '/controllers/ArquivoController.php';
+    exit;
+}
 
 // Carrega o layout principal.
 require __DIR__ . '/views/layout.php';
-
 

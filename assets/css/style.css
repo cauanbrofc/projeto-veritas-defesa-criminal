@@ -2326,4 +2326,285 @@ p {
         flex-direction: column;
     }
 }
+.evidencia-arquivo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--linha);
+    color: var(--azul-petroleo);
+    font-size: 0.85rem;
+}
+
+.evidencia-arquivo span {
+    overflow-wrap: anywhere;
+}
+
+.evidencia-arquivo .botao-secundario {
+    padding: 8px 12px;
+    font-size: 0.75rem;
+}
+/* =========================================================
+   LINHA DO TEMPO
+   ========================================================= */
+
+.pagina-linha-tempo {
+    min-height: calc(100vh - 160px);
+    padding: 56px 0 100px;
+
+    background:
+        radial-gradient(
+            circle at 85% 12%,
+            rgba(184, 148, 82, 0.10),
+            transparent 26%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(241, 237, 227, 0.94),
+            rgba(251, 250, 246, 0.98)
+        );
+}
+
+.linha-tempo-navegacao {
+    margin-bottom: 30px;
+}
+
+.cabecalho-linha-tempo {
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.cabecalho-linha-tempo h1 {
+    margin: 15px 0 8px;
+    color: var(--azul-profundo);
+    font-family: var(--fonte-titulo);
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.cabecalho-linha-tempo h1 span {
+    color: var(--vinho);
+}
+
+.cabecalho-linha-tempo p {
+    margin: 0;
+    color: var(--cinza-ardosia);
+    font-size: 0.96rem;
+}
+
+.linha-tempo {
+    position: relative;
+    max-width: 900px;
+    margin: 50px auto 0;
+    padding-left: 42px;
+}
+
+/*
+ * Linha vertical central da timeline.
+ */
+.linha-tempo::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 13px;
+    width: 2px;
+    background: var(--linha);
+    content: "";
+}
+
+.linha-tempo-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.linha-tempo-marcador {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.linha-tempo-marcador span {
+    display: block;
+    width: 15px;
+    height: 15px;
+    margin-top: 6px;
+    border: 3px solid var(--papel);
+    border-radius: 50%;
+    background: var(--vinho);
+    box-shadow: 0 0 0 2px var(--vinho);
+}
+
+.linha-tempo-conteudo {
+    padding: 24px;
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--azul-petroleo);
+    box-shadow: var(--sombra-suave);
+    transition:
+        border-color var(--transicao),
+        box-shadow var(--transicao),
+        transform var(--transicao);
+}
+
+.linha-tempo-conteudo:hover {
+    border-left-color: var(--vinho);
+    box-shadow: var(--sombra-media);
+    transform: translateX(3px);
+}
+
+.linha-tempo-data {
+    color: var(--vinho);
+    font-family: var(--fonte-tecnica);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.linha-tempo-conteudo h2 {
+    margin: 10px 0;
+    color: var(--azul-profundo);
+    font-family: var(--fonte-titulo);
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.linha-tempo-conteudo p {
+    margin: 0;
+    color: var(--cinza-ardosia);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.linha-tempo-local {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--linha);
+    color: var(--azul-petroleo);
+    font-size: 0.85rem;
+}
+
+.linha-tempo-vazia {
+    max-width: 650px;
+    margin: 50px auto 0;
+    padding: 45px 28px;
+    text-align: center;
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    box-shadow: var(--sombra-suave);
+}
+
+.linha-tempo-vazia h2 {
+    margin: 0 0 10px;
+    color: var(--azul-profundo);
+    font-family: var(--fonte-titulo);
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+
+.linha-tempo-vazia p {
+    color: var(--cinza-ardosia);
+    font-size: 0.92rem;
+}
+
+.linha-tempo-vazia .botao-principal {
+    display: inline-block;
+    margin-top: 22px;
+}
+
+/* Responsividade para celulares */
+@media (max-width: 620px) {
+    .pagina-linha-tempo {
+        padding-top: 38px;
+    }
+
+    .linha-tempo {
+        margin-top: 35px;
+        padding-left: 24px;
+    }
+
+    .linha-tempo::before {
+        left: 7px;
+    }
+
+    .linha-tempo-item {
+        grid-template-columns: 15px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .linha-tempo-conteudo {
+        padding: 20px 17px;
+    }
+
+    .linha-tempo-conteudo h2 {
+        font-size: 1.45rem;
+    }
+
+    .linha-tempo-data {
+        font-size: 0.7rem;
+    }
+}
+
+/* Modal de visualização de arquivos */
+
+.modal-arquivo {
+    width: 96vw;
+    height: 94vh;
+    max-width: 96vw;
+    max-height: 94vh;
+    padding: 15px;
+    margin: auto;
+    box-sizing: border-box;
+    border: 1px solid #040000;
+    border-radius: 12px;
+    background-color: #e88b00;
+    color: #323030;
+}
+
+/* Organização interna quando o modal estiver aberto */
+
+.modal-arquivo[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fundo escurecido e desfocado */
+
+.modal-arquivo::backdrop {
+    background-color: rgb(50, 45, 45);
+    backdrop-filter: blur(8px);
+}
+
+/* Cabeçalho da visualização */
+
+.modal-arquivo-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.modal-arquivo-cabecalho h2 {
+    margin: 0;
+}
+
+/* Área de visualização do arquivo */
+
+.modal-arquivo iframe {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
 

@@ -284,16 +284,30 @@ function classeStatusCaso(string $status): string
 </a>
 
 
-                <div class="modulo-caso">
+                <a
+                    href="index.php?pagina=evidencias&caso_id=<?= (int) $caso['id'] ?>"
+                    class="modulo-caso modulo-link"
+                >
                     <span class="modulo-numero">04</span>
+
                     <div>
                         <h3>Evidências</h3>
+
                         <p>
                             Registros e arquivos relacionados.
                         </p>
                     </div>
-                    <span class="modulo-status">Em breve</span>
-                </div>
+
+                    <span class="modulo-status">
+                        Acessar
+                    </span>
+                </a>
+
+    <a
+    href="index.php?pagina=linha_tempo&caso_id=<?= (int) $caso['id'] ?>"
+    class="botao-secundario"
+>
+    
 
                 <div class="modulo-caso">
                     <span class="modulo-numero">05</span>
@@ -303,7 +317,8 @@ function classeStatusCaso(string $status): string
                             Visualização cronológica do caso.
                         </p>
                     </div>
-                    <span class="modulo-status">Em breve</span>
+                    <span class="modulo-status">Ver Linha do Tempo</span>
+    </a>
                 </div>
             </section>
 

@@ -23,7 +23,10 @@ if (!$usuarioId || !$casoId) {
     exit;
 }
 
-$mensagemSucesso = '';
+$mensagemSucesso = $_SESSION['mensagem_evidencia'] ?? '';
+
+unset($_SESSION['mensagem_evidencia']);
+
 $mensagemErro = '';
 
 $titulo = '';
@@ -176,7 +179,7 @@ try {
         $arquivoNomeArmazenado = '';
         $arquivoCaminhoRelativo = '';
         $arquivoTipoMime = '';
-        $arquivoHash = '';
+        
 
         /* O anexo é opcional. Se existir, valida e armazena. */
         if (
@@ -186,9 +189,9 @@ try {
         ) {
             if ($arquivoUpload['error'] !== UPLOAD_ERR_OK) {
                 $mensagemErro = 'O arquivo não pôde ser enviado.';
-            } elseif ($arquivoUpload['size'] > 5 * 1024 * 1024) {
+            } elseif ($arquivoUpload['size'] > 1024 * 1024 * 1024) {
                 $mensagemErro =
-                    'O arquivo deve ter no máximo 5 MB.';
+                    'O arquivo deve ter no máximo 1 GB.';
             } elseif (!is_uploaded_file($arquivoUpload['tmp_name'])) {
                 $mensagemErro = 'Upload de arquivo inválido.';
             } else {
@@ -299,37 +302,39 @@ try {
 
                 if ($arquivoMovido) {
                     $inserirArquivo = $pdo->prepare(
-                        'INSERT INTO arquivos_evidencia
-                            (
-                                evidencia_id,
-                                nome_original,
-                                nome_armazenado,
-                                caminho_arquivo,
-                                tipo_mime,
-                                tamanho_bytes,
-                                hash_sha256
-                            )
-                         VALUES
-                            (
-                                :evidencia_id,
-                                :nome_original,
-                                :nome_armazenado,
-                                :caminho_arquivo,
-                                :tipo_mime,
-                                :tamanho_bytes,
-                                :hash_sha256
-                            )'
-                    );
+    'INSERT INTO arquivos
+        (
+            evidencia_id,
+            nome_original,
+            nome_interno,
+            caminho_arquivo,
+            tipo_mime,
+            tamanho_bytes
+        )
+     VALUES
+        (
+            :evidencia_id,
+            :nome_original,
+            :nome_interno,
+            :caminho_arquivo,
+            :tipo_mime,
+            :tamanho_bytes
+        )'
+);
 
-                    $inserirArquivo->execute([
-                        ':evidencia_id' => $evidenciaId,
-                        ':nome_original' => $arquivoNomeOriginal,
-                        ':nome_armazenado' => $arquivoNomeArmazenado,
-                        ':caminho_arquivo' => $arquivoCaminhoRelativo,
-                        ':tipo_mime' => $arquivoTipoMime,
-                        ':tamanho_bytes' => $arquivoUpload['size'],
-                        ':hash_sha256' => $arquivoHash
-                    ]);
+$inserirArquivo->execute([
+    ':evidencia_id' => $evidenciaId,
+
+    ':nome_original' => $arquivoNomeOriginal,
+
+    ':nome_interno' => $arquivoNomeArmazenado,
+
+    ':caminho_arquivo' => $arquivoCaminhoRelativo,
+
+    ':tipo_mime' => $arquivoTipoMime,
+
+    ':tamanho_bytes' => $arquivoUpload['size']
+]);
                 }
 
                 $pdo->commit();
@@ -342,12 +347,15 @@ try {
                         ' Arquivo armazenado com segurança.';
                 }
 
-                $titulo = '';
-                $descricao = '';
-                $categoriaId = '';
-                $localId = '';
-                $dataRegistro = '';
-                $horaRegistro = '';
+                $_SESSION['mensagem_evidencia'] = $mensagemSucesso;
+
+                header(
+                    'Location: index.php?pagina=evidencias&caso_id=' . $casoId,
+                    true,
+                    303
+                );
+
+                exit;
             } catch (PDOException $erro) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
@@ -366,8 +374,9 @@ try {
                     . $erro->getMessage()
                 );
 
-                $mensagemErro =
-                    'Não foi possível salvar a evidência.';
+               $mensagemErro =
+                    'Erro detalhado: '
+                    . $erro->getMessage();
             }
         } elseif (
             $arquivoMovido
@@ -380,26 +389,31 @@ try {
 
     /* Carrega as evidências do caso para a listagem. */
     $consultaEvidencias = $pdo->prepare(
-        'SELECT
-            e.id,
-            e.titulo,
-            e.descricao,
-            e.data_registro,
-            e.hora_registro,
-            ce.nome AS nome_categoria,
-            l.nome AS nome_local
-         FROM evidencias AS e
-         LEFT JOIN categorias_evidencia AS ce
-            ON ce.id = e.categoria_id
-         LEFT JOIN locais AS l
-            ON l.id = e.local_id
-         WHERE e.caso_id = :caso_id
-         ORDER BY
-            e.data_registro DESC,
-            e.hora_registro DESC,
-            e.id DESC'
-    );
-
+    'SELECT
+        e.id,
+        e.titulo,
+        e.descricao,
+        e.data_registro,
+        e.hora_registro,
+        ce.nome AS nome_categoria,
+        l.nome AS nome_local,
+        a.id AS arquivo_id,
+        a.nome_original,
+        a.nome_interno,
+        a.tipo_mime
+     FROM evidencias AS e
+     LEFT JOIN categorias_evidencia AS ce
+        ON ce.id = e.categoria_id
+     LEFT JOIN locais AS l
+        ON l.id = e.local_id
+     LEFT JOIN arquivos AS a
+        ON a.evidencia_id = e.id
+     WHERE e.caso_id = :caso_id
+     ORDER BY
+        e.data_registro DESC,
+        e.hora_registro DESC,
+        e.id DESC'
+);
     $consultaEvidencias->execute([
         ':caso_id' => $casoId
     ]);
@@ -560,7 +574,7 @@ try {
                             accept=".pdf,.jpg,.jpeg,.png"
                         >
                         <small class="texto-ajuda">
-                            Formatos permitidos: PDF, JPG e PNG. Tamanho máximo: 5 MB.
+                            Formatos permitidos: PDF, JPG e PNG. Tamanho máximo: 1gb.
                         </small>
                     </div>
 
@@ -654,6 +668,27 @@ try {
                                         </span>
                                     <?php endif; ?>
                                 </div>
+                                <?php if (!empty($evidencia['arquivo_id'])): ?>
+    <div class="evidencia-arquivo">
+        <strong>Arquivo anexado:</strong>
+
+        <span>
+            <?= htmlspecialchars(
+                $evidencia['nome_original'],
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>
+        </span>
+
+        <button
+    type="button"
+    class="botao-secundario"
+    onclick="abrirArquivo(<?= (int) $evidencia['arquivo_id'] ?>)"
+    >
+    Visualizar arquivo
+        </button>
+    </div>
+<?php endif; ?>
                             </article>
                         <?php endforeach; ?>
                     </div>
@@ -662,3 +697,49 @@ try {
         </div>
     </div>
 </section>
+
+<!-- Janela de visualização de arquivos -->
+<dialog id="modalArquivo" class="modal-arquivo">
+
+    <div class="modal-arquivo-cabecalho">
+
+        <h2>Visualização do arquivo</h2>
+
+        <button
+            type="button"
+            class="botao-secundario"
+            onclick="fecharArquivo()"
+        >
+            Fechar
+        </button>
+
+    </div>
+
+    <iframe
+        id="visualizadorArquivo"
+        title="Visualização da evidência"
+    ></iframe>
+
+</dialog>
+
+
+<script>
+    const modal = document.getElementById('modalArquivo');
+    const visualizador = document.getElementById('visualizadorArquivo');
+
+    function abrirArquivo(id) {
+        visualizador.src =
+            'index.php?pagina=baixar_arquivo&id=' + id;
+
+        modal.showModal();
+    }
+
+    function fecharArquivo() {
+        modal.close();
+    }
+
+    modal.addEventListener('close', function () {
+        visualizador.src = 'about:blank';
+    });
+</script>
+

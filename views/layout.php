@@ -6,7 +6,7 @@
 
     <title>Projeto VERITAS</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+   <link rel="stylesheet" href="assets/css/style.css?v=2">
 
 </head>
 <body>
